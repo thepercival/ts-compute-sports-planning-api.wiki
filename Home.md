@@ -5,7 +5,7 @@ This project will implement ts openapi file with some typescript appliences.
 
 
 ## Request-flow
-
+(move to ts-sports-scheduler-api)
 ```mermaid
 sequenceDiagram
         autonumber
@@ -23,121 +23,28 @@ sequenceDiagram
         bptopic->>req: send-best<br/>planning 
 ```
 
-## PlanningConfiguration
+Compute -> 
 
-```json
-{
-  "categories": [
-    {
-      "categoryNr": 1,
-      "poules": [6]
-    },
-    {
-      "categoryNr": 2,
-      "poules": [4, 4]
-    }
-  ],
-  "sports": [
-    {
-      "sportNr": 1,
-      "nrOfCycles": 1,
-      "gameConfig": {
-        "nrOfHomePlaces": 1,
-        "nrOfAwayPlaces": 1,
-        "nrOfReferees": 2
-      },
-      "fields": [
-        {
-          "fieldNr": 1,
-          "pouleFilter": [
-            {
-              "categoryNr": 1,
-              "pouleNrs": [1]
-            }
-          ]
-        },
-        {
-          "fieldNr": 2,
-          "pouleFilter": [
-            {
-              "categoryNr": 1,
-              "pouleNrs": [2,3,4,5]
-            }
-          ]
-        },
-        {
-          "fieldNr": 3,
-          "pouleFilter": [
-            {
-              "categoryNr": 2,
-              "pouleNrs": []
-            }
-          ]
-        },
-        {
-            "fieldNr": 4,
-            "pouleFilter": [
-              {
-                "categoryNr": null,
-                "pouleNrs": []
-              }
-            ]
-        }
-      ],
-      "selfReferee": null
-    },
-    {
-      "sportNr": 1,
-      "nrOfCycles": 1,
-      "gameConfig": {
-        "nrOfHomePlaces": 1,
-        "nrOfAwayPlaces": 1,
-        "nrOfReferees": 2
-      },
-      "fields": [
-        {
-          "fieldNr": 1,
-          "pouleFilter": [
-            {
-              "categoryNr": null,
-              "pouleNrs": []
-            }
-          ]
-        },
-        {
-          "fieldNr": 2,
-          "pouleFilter": [
-            {
-              "categoryNr": null,
-              "pouleNrs": []
-            }
-          ]
-        }
-      ],
-      "selfRefereeInfo": {
-        "selfReferee": "OtherPoules",
-        "nrOfReferees": 1
-      }
-    }
-  ],
-  "referees": [
-    {
-      "refereeNr": 1,
-      "filter": [
-        {
-          "sportNr": 1,
-          "categoryNr": 1
-        }
-      ]
-    }
-  ],
-  "gameOrder": "CycleFirst|PouleFirst default CycleFirst",
-  "maxNrOfGamesInARow" : {
-        "withSelfReferee": false,
-        "value": 3
+planningOrchestration: Genereer batchPlannings, test per batchPlanning alle gamesInARow, per gamesInARow kun je dan nog de verschillende refereeOptions hebben!
+Zijn dit veschillende oplossingen?? Hoe en wanneer presenteer je wat naar de gebruiker?
+
+
+Wanneer er een PlanningRegquest binnenkomt, moet je de volgende zaken weten om een strategy te bepalen:
+  Gebruiker laten kiezen wat hij belangrijk vindt, 
+
+OrchestratorPart {
+  Eerst moet de beste oplossing worden gevonden voor ( nrOfGamesInARow == >2 ). Daarna kunnen gamesInARow onderzocht worden!
+  Daarna kun je de gebruiker de mogelijkheid geven {
+    a. zo min mogelijk wedstrijdronden ( nrOfGamesInARow == >2 )
+    b. [>-2,-2,-1, 1, 2, >2] minimaal nrOfGamesInARow spelen achter elkaar spelen/rust per deelnemer, maar meer wedstrijdronden    
+    Je moet de gebruiker laten zien, hoeveel wedstrijdronden / tov rust/spelen het systeem heeft aan te beiden.
+    En ook welke nog geoptimaliseerd kunnen worden.     
   }
 }
-```
+
+## PlanningRequest
+
+[planningRequest.d.ts](https://github.com/thepercival/ts-sports-planning/raw/refs/heads/main/src/planningRequest.ts)
 
 #### Explanation
 1. Categories : Per category poules are defined: [6,5] means two poules with 11 places.
@@ -149,3 +56,4 @@ sequenceDiagram
 2. There must be at least 1 sport and per sport each poule should play at least at 1 field
 3. Referees or SelfReferees : When configured there should be enough referees to plan 1 game
 4. GamesOrder.PerPoule will be ignored when multiple sports are configured
+5. When Field.Poulefilters are used, all pouleNrs, should be available
